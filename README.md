@@ -172,5 +172,61 @@ the number of stored event documents.
 PostgreSQL remains the primary order database.
 MongoDB will be used for order event logging.
 
-FastAPI event logging integration is planned
-for the next development stage.
+
+### FastAPI and MongoDB Event Logging
+
+- Automatic order event logging
+- PostgreSQL and MongoDB integration
+- Polyglot persistence architecture
+- Event service implementation
+- BSON and JSON serialization
+- Decimal128 conversion
+- UTC timestamps
+- Recursive data serialization
+- Order event history endpoint
+- Row-level locking
+- Dual database health check
+- Graceful error handling
+- Fault tolerance and graceful degradation
+
+### Supported Order Events
+
+| Event | Description |
+|---|---|
+| ORDER_CREATED | A new order is created |
+| ORDER_UPDATED | An existing order is updated |
+| ORDER_STATUS_CHANGED | Order status is changed |
+| ORDER_DELETED | An order is deleted |
+
+### Event History API
+
+GET /orders/{order_id}/events
+
+Returns the chronological event history of an order,
+including events belonging to deleted orders.
+
+### Integration Test Results
+
+- PostgreSQL and MongoDB connectivity
+- Automatic event creation
+- CRUD integration
+- Event history retrieval
+- Database failure testing
+- Database recovery testing
+- Data persistence testing
+
+### Current Architecture
+
+PostgreSQL is the primary source of truth for orders.
+MongoDB stores order event history.
+
+### Known Limitations
+
+- Event logging currently uses synchronous communication.
+- Failed event writes are logged but not automatically retried.
+- Dual writes are not atomic across both databases.
+- Event delivery is not guaranteed during MongoDB outages.
+
+These limitations will be addressed in future development
+using RabbitMQ, retry mechanisms, and the
+Transactional Outbox pattern.
