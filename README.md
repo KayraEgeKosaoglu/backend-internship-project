@@ -447,10 +447,82 @@ docker compose logs -f api
 - examples/async_demo.py
 - examples/threading_demo.py
 
+
+## RabbitMQ Message Broker Integration
+
+### Configuration
+
+- RabbitMQ 4.4.1
+- Python Pika library
+- AMQP protocol
+- Management interface
+- Docker Compose integration
+- Persistent RabbitMQ volume
+
+### Ports
+
+| Port | Purpose |
+|---|---|
+| 5672 | AMQP communication |
+| 15672 | Management interface |
+
+### Completed Features
+
+- Producer and Consumer implementation
+- Asynchronous message communication
+- Queue declaration
+- Manual message acknowledgment
+- ACK and NACK mechanisms
+- Message redelivery
+- Durable queues
+- Persistent messages
+- Publisher confirms
+- Consumer prefetch
+- Work queues
+- Consumer recovery testing
+- Message persistence testing
+- Dead Letter Exchange
+- Dead Letter Queue
+
+### Run Producer
+
+```bash
+python rabbitmq_producer.py
+```
+
+### Run Consumer
+
+```bash
+python rabbitmq_consumer.py
+```
+
+### Run NACK Test
+
+```bash
+python examples/rabbitmq_nack_demo.py
+```
+
+### Run Dead Letter Queue Test
+
+```bash
+python examples/rabbitmq_dlq_demo.py
+```
+
+### Management Interface
+
+http://127.0.0.1:15672
+
+### Current Limitations
+
+RabbitMQ communication currently uses demonstration events.
+
+Production database integration, bounded retry mechanisms,
+idempotent consumers and transactional outbox implementation
+are planned for the next development stage.
+
 ### Next Development Stage
 
-- RabbitMQ message broker
-- Message publishing and consumption
-- Event-driven architecture
-- Reliable message delivery
-- Database integration
+- FastAPI and RabbitMQ integration
+- PostgreSQL order event publishing
+- MongoDB asynchronous event logging
+- Transactional Outbox Pattern

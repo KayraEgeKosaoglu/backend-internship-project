@@ -52,6 +52,33 @@ services:
       timeout: 5s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:4.4.1-management
+    container_name: order-rabbitmq
+    hostname: order-rabbitmq
+    restart: unless-stopped
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    networks:
+      - order-network
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
   api:
     build:
       context: .
@@ -69,6 +96,8 @@ services:
       DB_PORT: "5432"
       MONGO_HOST: mongo
       MONGO_PORT: "27017"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
 
     ports:
       - "127.0.0.1:8000:8000"
@@ -97,6 +126,9 @@ volumes:
   mongo_data:
     external: true
     name: order_mongo_data
+
+  rabbitmq_data:
+    name: order_rabbitmq_data
 
 networks:
   order-network:
