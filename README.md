@@ -347,8 +347,90 @@ docker stats --no-stream
 docker restart order-api
 ```
 
+## Docker Compose Integration
+
+The application is managed as a multi-container system
+using Docker Compose.
+
+### Services
+
+| Service | Technology | Port |
+|---|---|---|
+| api | FastAPI | 8000 |
+| postgres | PostgreSQL 17 | 5433 |
+| mongo | MongoDB 8.0 | 27017 |
+
+### Features
+
+- Multi-container orchestration
+- YAML-based configuration
+- Service discovery
+- Environment variable management
+- Health checks
+- Service dependencies
+- Automatic restart policies
+- External Docker network
+- Persistent database volumes
+
+### Required Existing Resources
+
+This configuration uses the following external resources:
+
+- order-network
+- order_postgres_data
+- order_mongo_data
+
+Existing database initialization and MongoDB application
+user configuration are required.
+
+### Start the Application
+
+```bash
+docker compose up -d --build
+```
+
+### Stop the Application
+
+```bash
+docker compose stop
+```
+
+### Restart the Application
+
+```bash
+docker compose restart
+```
+
+### Remove Containers
+
+```bash
+docker compose down
+```
+
+External database volumes and networks are preserved.
+
+### Monitoring
+
+```bash
+docker compose ps
+docker compose logs
+docker compose logs -f api
+```
+
+### Completed Tests
+
+- Service connectivity
+- Database connectivity
+- Health checks
+- Service restart
+- Container recreation
+- Persistent data verification
+- Docker Compose lifecycle management
+
 ### Next Development Stage
 
-Docker Compose integration for centralized
-multi-container application management.
+- Queue data structures
+- Synchronous and asynchronous communication
+- RabbitMQ message broker
+- Event-driven architecture
 
