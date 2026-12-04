@@ -230,3 +230,63 @@ MongoDB stores order event history.
 These limitations will be addressed in future development
 using RabbitMQ, retry mechanisms, and the
 Transactional Outbox pattern.
+
+
+## Docker Containerization
+
+### Completed Features
+
+- Docker Client, Daemon and Engine
+- Container lifecycle management
+- Container resource monitoring
+- Image layers and base images
+- Docker build cache
+- Custom Dockerfile implementation
+- Build context management
+- Sensitive file exclusion using .dockerignore
+- Custom FastAPI Docker image
+
+### Docker Image Configuration
+
+- Image name: order-api
+- Image tag: 1.0
+- Base image: python:3.14-slim
+- Working directory: /app
+- Application port: 8000
+
+### Build the Docker Image
+
+```powershell
+docker build -t order-api:1.0 .
+```
+
+### List Docker Images
+
+```powershell
+docker images
+```
+
+### Inspect Image Layers
+
+```powershell
+docker history order-api:1.0
+```
+
+### Security
+
+Sensitive environment variables are excluded
+from the Docker build context.
+
+Only required application source files are
+copied into the Docker image.
+
+Database credentials are not embedded
+in the Docker image.
+
+### Next Development Stage
+
+- Docker networking
+- Container-to-container communication
+- FastAPI container deployment
+- Database connectivity testing
+- Docker Compose integration
