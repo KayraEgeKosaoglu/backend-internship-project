@@ -427,10 +427,30 @@ docker compose logs -f api
 - Persistent data verification
 - Docker Compose lifecycle management
 
+## Queue and Asynchronous Communication
+
+### Completed Topics
+
+- FIFO queue structure
+- Producer and Consumer pattern
+- Synchronous communication
+- Asynchronous communication
+- Python asyncio
+- Multithreading
+- Blocking and non-blocking operations
+- Concurrent task execution
+
+### Practical Examples
+
+- examples/queue_demo.py
+- examples/sync_demo.py
+- examples/async_demo.py
+- examples/threading_demo.py
+
 ### Next Development Stage
 
-- Queue data structures
-- Synchronous and asynchronous communication
 - RabbitMQ message broker
+- Message publishing and consumption
 - Event-driven architecture
-
+- Reliable message delivery
+- Database integration
