@@ -283,10 +283,72 @@ copied into the Docker image.
 Database credentials are not embedded
 in the Docker image.
 
+
+### Docker Networking
+
+Create a user-defined bridge network:
+
+```powershell
+docker network create --driver bridge order-network
+```
+
+Connect existing database containers:
+
+```powershell
+docker network connect order-network order-postgres
+docker network connect order-network order-mongo
+```
+
+### Run the FastAPI Container
+
+```powershell
+docker run -d --name order-api --network order-network --env-file .env -e DB_HOST=order-postgres -e DB_PORT=5432 -e MONGO_HOST=order-mongo -e MONGO_PORT=27017 -p 127.0.0.1:8000:8000 order-api:1.0
+```
+
+API documentation:
+
+http://127.0.0.1:8000/docs
+
+### Container Architecture
+
+| Container | Purpose | Internal Port | Host Port |
+|---|---|---|---|
+| order-api | FastAPI | 8000 | 8000 |
+| order-postgres | PostgreSQL | 5432 | 5433 |
+| order-mongo | MongoDB | 27017 | 27017 |
+
+All containers communicate through the order-network
+bridge network.
+
+### Storage Management
+
+- Docker volumes
+- Persistent database storage
+- Bind mounts
+- Read-only and read-write mounts
+- Stateless API architecture
+
+### Integration Test Results
+
+- Container-to-container communication
+- PostgreSQL and MongoDB connectivity
+- CRUD operations
+- Automatic event logging
+- Container restart testing
+- API container recreation testing
+- Data persistence after API recreation
+
+### Container Management
+
+```powershell
+docker ps
+docker logs order-api
+docker stats --no-stream
+docker restart order-api
+```
+
 ### Next Development Stage
 
-- Docker networking
-- Container-to-container communication
-- FastAPI container deployment
-- Database connectivity testing
-- Docker Compose integration
+Docker Compose integration for centralized
+multi-container application management.
+
