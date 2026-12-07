@@ -27,6 +27,13 @@ COPY kafka_connection.py .
 COPY kafka_producer.py .
 COPY kafka_consumer.py .
 
+COPY grpc_server.py .
+COPY grpc_client.py .
+COPY proto/ ./proto/
+
+RUN python -m grpc_tools.protoc -I./proto --python_out=. --grpc_python_out=. ./proto/order.proto
+
 EXPOSE 8000
+EXPOSE 50051
 
 CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

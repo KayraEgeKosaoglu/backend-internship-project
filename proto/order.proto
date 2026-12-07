@@ -1,0 +1,34 @@
+
+syntax = "proto3";
+
+package orders;
+
+service OrderService {
+
+    rpc GetOrder (GetOrderRequest)
+        returns (OrderResponse);
+
+    rpc ListOrders (ListOrdersRequest)
+        returns (ListOrdersResponse);
+
+}
+
+message GetOrderRequest {
+    int32 order_id = 1;
+}
+
+message ListOrdersRequest {}
+
+message OrderResponse {
+    int32 id = 1;
+    string product_name = 2;
+    int32 quantity = 3;
+    string price = 4;
+    string total_price = 5;
+    string status = 6;
+    string created_at = 7;
+}
+
+message ListOrdersResponse {
+    repeated OrderResponse orders = 1;
+}

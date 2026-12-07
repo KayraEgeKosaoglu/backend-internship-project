@@ -20,3 +20,5 @@ tzdata==2026.6
 uvicorn==0.54.0
 pika==1.5.1
 confluent-kafka==2.16.2
+grpcio==1.81.2
+grpcio-tools==1.81.2

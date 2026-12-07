@@ -746,3 +746,57 @@ docker compose logs --tail 30 kafka-consumer
 
 - gRPC service communication
 - Final system integration and testing
+
+## gRPC Integration
+
+The project includes a gRPC service for synchronous
+communication between applications and microservices.
+
+### Technologies
+
+- gRPC
+- Protocol Buffers
+- Python grpcio
+- PostgreSQL
+- Docker Compose
+- HTTP/2
+
+### Available RPC Methods
+
+| Method | Description |
+|---|---|
+| GetOrder | Retrieves an order by its ID |
+| ListOrders | Retrieves all available orders |
+
+### Connection Addresses
+
+- Host: localhost:50051
+- Docker network: grpc:50051
+
+### Implemented Features
+
+- Protocol Buffers service definition
+- Automatic Python code generation
+- gRPC Server and Client
+- PostgreSQL integration
+- Concurrent request processing
+- Request validation
+- gRPC status code handling
+- Docker container communication
+- Connection readiness health check
+
+### Known Limitations
+
+- Insecure gRPC connection for local development.
+- Authentication and authorization are not implemented.
+- ListOrders does not currently support pagination.
+
+### Running the Client
+
+Local client:
+
+    python grpc_client.py
+
+Docker network client:
+
+    docker compose exec -e GRPC_TARGET=grpc:50051 api python grpc_client.py
