@@ -526,3 +526,150 @@ are planned for the next development stage.
 - PostgreSQL order event publishing
 - MongoDB asynchronous event logging
 - Transactional Outbox Pattern
+
+## PostgreSQL and RabbitMQ Integration
+
+The Order Management API implements an event-driven
+architecture using PostgreSQL, RabbitMQ and MongoDB.
+
+### Architecture
+
+FastAPI
+  -> PostgreSQL (orders + outbox_events)
+  -> Outbox Publisher
+  -> RabbitMQ
+  -> Consumer Worker
+  -> MongoDB
+
+### API Version
+
+3.1.0
+
+### Docker Compose Services
+
+| Service | Responsibility |
+|---|---|
+| order-api | REST API and order management |
+| order-postgres | Order and outbox storage |
+| order-mongo | Event history and audit trail |
+| order-rabbitmq | Message broker |
+| order-worker | Asynchronous event processing |
+| order-publisher | Outbox event publishing |
+
+### Supported Events
+
+- ORDER_CREATED
+- ORDER_UPDATED
+- ORDER_STATUS_CHANGED
+- ORDER_DELETED
+
+### Reliability Features
+
+- Transactional Outbox Pattern
+- Atomic database transactions
+- Publisher confirmations
+- Persistent messages
+- Durable queues
+- Manual message acknowledgment
+- Idempotent consumer
+- Unique event identifiers
+- Duplicate message prevention
+- Worker recovery
+- Delayed retries
+- Dead Letter Queue
+- Eventual consistency
+
+### Outbox Publisher
+
+The publisher periodically reads pending events
+from PostgreSQL and publishes them to RabbitMQ.
+
+- Polling interval: 3 seconds
+- Retry delay: 5 seconds
+- Maximum failed attempts: 10
+- Row locking: FOR UPDATE SKIP LOCKED
+
+Outbox statuses:
+
+- pending
+- published
+- failed
+
+### RabbitMQ Queues
+
+| Queue | Purpose |
+|---|---|
+| order_events | Main event queue |
+| order_events_retry | Delayed retry queue |
+| order_events_dead | Dead letter queue |
+
+Consumer retry delay: 5 seconds.
+
+Maximum consumer retries: 3.
+
+### Database Migration
+
+Run the following command from PowerShell
+after PostgreSQL is running:
+
+```powershell
+Get-Content -Raw migrations/001_create_outbox_events.sql | docker compose exec -T postgres psql -U order_user -d order_db -v ON_ERROR_STOP=1
+```
+
+### Test Scenarios
+
+- CRUD operations
+- Event serialization
+- Producer and consumer communication
+- Duplicate message handling
+- Worker offline and recovery
+- Outbox event publishing
+- Atomic transaction rollback
+- RabbitMQ outage and recovery
+- MongoDB outage and retry
+- Invalid message handling
+- Dead letter queue routing
+
+### Start Application
+
+```powershell
+docker compose up -d --build
+```
+
+### Stop Application
+
+```powershell
+docker compose stop
+```
+
+### Monitoring
+
+```powershell
+docker compose ps
+docker compose logs --tail 30 publisher
+docker compose logs --tail 30 worker
+```
+
+### Service Interfaces
+
+- Swagger: http://127.0.0.1:8000/docs
+- RabbitMQ: http://127.0.0.1:15672
+
+### Known Limitations
+
+- Classic queue retry forwarding does not guarantee
+  delivery under every broker failure scenario.
+- Failed outbox events require manual recovery.
+- Dead letter messages require manual inspection
+  and controlled replay.
+- Database migrations are currently applied manually.
+- External PostgreSQL and MongoDB volumes and the
+  shared Docker network must exist before startup.
+- Exactly-once message delivery is not guaranteed.
+  Consumer idempotency prevents duplicate event records.
+
+### Next Development Stage
+
+- Apache Kafka integration
+- gRPC service communication
+- Final system integration

@@ -14,7 +14,8 @@ from bson.decimal128 import Decimal128
 from pymongo.errors import PyMongoError
 
 from database import get_connection
-from event_service import log_event, get_order_events
+from event_service import get_order_events
+from outbox_service import add_outbox_event
 from mongo_database import mongo_client
 
 
@@ -23,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Order Management API",
-    version="2.1.0"
+    version="3.1.0"
 )
 
 
@@ -56,27 +57,6 @@ class OrderStatus(BaseModel):
         "completed",
         "cancelled"
     ]
-
-
-# ==============================
-# EVENT LOGGING
-# ==============================
-
-def safe_log_event(event_type, order_id, details):
-
-    try:
-        log_event(event_type, order_id, details)
-        return True
-
-    except PyMongoError:
-        logger.error(
-            "MongoDB event logging failed. "
-            "Event: %s, Order ID: %s",
-            event_type,
-            order_id
-        )
-
-        return False
 
 
 # ==============================
@@ -214,11 +194,12 @@ def create_order(order: Order):
 
             new_order = cursor.fetchone()
 
-    safe_log_event(
-        "ORDER_CREATED",
-        new_order["id"],
-        new_order
-    )
+            add_outbox_event(
+                cursor,
+                "ORDER_CREATED",
+                new_order["id"],
+                new_order
+            )
 
     return new_order
 
@@ -284,11 +265,12 @@ def update_order(order_id: int, data: Order):
                     detail="Order not found"
                 )
 
-    safe_log_event(
-        "ORDER_UPDATED",
-        order_id,
-        order
-    )
+            add_outbox_event(
+                cursor,
+                "ORDER_UPDATED",
+                order_id,
+                order
+            )
 
     return order
 
@@ -339,16 +321,18 @@ def update_order_status(
 
             order = cursor.fetchone()
 
-    if old_order["status"] != order["status"]:
-        safe_log_event(
-            "ORDER_STATUS_CHANGED",
-            order_id,
-            {
-                "old_status": old_order["status"],
-                "new_status": order["status"],
-                "order": order
-            }
-        )
+            if old_order["status"] != order["status"]:
+
+                add_outbox_event(
+                    cursor,
+                    "ORDER_STATUS_CHANGED",
+                    order_id,
+                    {
+                        "old_status": old_order["status"],
+                        "new_status": order["status"],
+                        "order": order
+                    }
+                )
 
     return order
 
@@ -380,11 +364,12 @@ def delete_order(order_id: int):
                     detail="Order not found"
                 )
 
-    safe_log_event(
-        "ORDER_DELETED",
-        order_id,
-        deleted_order
-    )
+            add_outbox_event(
+                cursor,
+                "ORDER_DELETED",
+                order_id,
+                deleted_order
+            )
 
     return {
         "message": "Order deleted successfully",

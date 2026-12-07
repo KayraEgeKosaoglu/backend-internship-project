@@ -15,6 +15,14 @@ COPY database.py .
 COPY mongo_database.py .
 COPY event_service.py .
 
+COPY event_serializer.py .
+COPY rabbitmq_connection.py .
+COPY rabbitmq_producer.py .
+COPY rabbitmq_consumer.py .
+
+COPY outbox_service.py .
+COPY outbox_publisher.py .
+
 EXPOSE 8000
 
 CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
