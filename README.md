@@ -673,3 +673,76 @@ docker compose logs --tail 30 worker
 - Apache Kafka integration
 - gRPC service communication
 - Final system integration
+
+## Apache Kafka Integration
+
+Apache Kafka is used for event streaming and
+independent consumption of order events.
+
+### Configuration
+
+- Apache Kafka 4.1.2
+- KRaft architecture
+- Confluent Kafka Python client
+- Docker Compose integration
+- Persistent Kafka storage
+
+### Connection
+
+- Host address: localhost:9092
+- Docker address: kafka:29092
+- Topic: order-events
+- Partitions: 3
+- Replication factor: 1
+- Consumer group: order-analytics-group
+
+### Implemented Features
+
+- Kafka Producer and Consumer
+- Topic and partition management
+- Event replay
+- Consumer groups
+- Manual offset commits
+- Consumer lag monitoring
+- Producer idempotence
+- Delivery confirmation
+- RabbitMQ to Kafka event forwarding
+- Order ID based partitioning
+
+### Event Flow
+
+FastAPI
+  -> PostgreSQL
+  -> Transactional Outbox
+  -> RabbitMQ
+  -> Consumer Worker
+      -> MongoDB
+      -> Kafka
+          -> Analytics Consumer
+
+### New Docker Services
+
+| Service | Responsibility |
+|---|---|
+| order-kafka | Event streaming broker |
+| order-kafka-consumer | Order event consumption |
+
+### Monitoring
+
+```powershell
+docker compose logs --tail 30 kafka-consumer
+```
+
+### Known Limitations
+
+- Single Kafka broker for local development.
+- PLAINTEXT communication in the development environment.
+- End-to-end exactly-once delivery is not guaranteed.
+- Duplicate Kafka events may occur after message redelivery.
+- Analytics consumer currently displays events without
+  persistent analytical processing.
+
+### Next Development Stage
+
+- gRPC service communication
+- Final system integration and testing

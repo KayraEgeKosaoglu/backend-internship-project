@@ -1,7 +1,7 @@
 
 import os
 import json
-
+from kafka_producer import publish_kafka_event
 import pika
 
 from pymongo.errors import PyMongoError
@@ -144,47 +144,47 @@ def process_message(channel, method, properties, body):
         print(f"Order ID: {event['order_id']}")
         print(f"Retry Count: {retry_count}")
 
-        inserted = save_rabbitmq_event(event)
+              inserted = save_rabbitmq_event(event)
 
         if inserted:
             print("[MONGODB] Event saved successfully.")
         else:
             print("[DUPLICATE] Event already exists.")
 
-    except PyMongoError as error:
+        try:
+            publish_kafka_event(event)
 
-        print(f"[DATABASE ERROR] {error}")
+            print("[KAFKA] Event forwarded successfully.")
 
-        if retry_count < MAX_RETRIES:
+        except Exception as error:
 
-            retry_count += 1
+            print(f"[KAFKA ERROR] {error}")
 
-            forward_message(
-                channel,
-                properties,
-                body,
-                RETRY_QUEUE,
-                retry_count,
-                error
-            )
+            if retry_count < MAX_RETRIES:
 
-            print(
-                f"[RETRY] Attempt "
-                f"{retry_count}/{MAX_RETRIES}"
-            )
+                forward_message(
+                    channel,
+                    properties,
+                    body,
+                    RETRY_QUEUE,
+                    retry_count + 1,
+                    error
+                )
 
-        else:
+                print("[RETRY] Kafka delivery will be retried.")
 
-            forward_message(
-                channel,
-                properties,
-                body,
-                DLQ_NAME,
-                retry_count,
-                error
-            )
+            else:
 
-            print("[DLQ] Maximum retries exceeded.")
+                forward_message(
+                    channel,
+                    properties,
+                    body,
+                    DLQ_NAME,
+                    retry_count,
+                    error
+                )
+
+                print("[DLQ] Kafka delivery failed.")
 
     except (ValueError, KeyError, TypeError, ArithmeticError) as error:
 

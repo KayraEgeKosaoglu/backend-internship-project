@@ -23,6 +23,10 @@ COPY rabbitmq_consumer.py .
 COPY outbox_service.py .
 COPY outbox_publisher.py .
 
+COPY kafka_connection.py .
+COPY kafka_producer.py .
+COPY kafka_consumer.py .
+
 EXPOSE 8000
 
 CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
